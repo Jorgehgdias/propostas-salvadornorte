@@ -3,13 +3,15 @@
  *
  * Como usar (resumo — o passo a passo completo está no README):
  *  1. Abra a planilha no Google Drive → Extensões → Apps Script.
- *  2. Apague o conteúdo e cole este arquivo inteiro. Troque o TOKEN abaixo.
+ *  2. Apague o conteúdo e cole este arquivo inteiro.
  *  3. Selecione a função "setup" e clique em Executar (autorize o acesso).
  *  4. Implantar → Nova implantação → App da Web → Executar como: Eu · Quem pode acessar: Qualquer pessoa.
- *  5. Copie a URL que termina em /exec e cole no ⚙ da ferramenta, junto com o TOKEN.
+ *  5. Copie a URL que termina em /exec e cole no ⚙ da ferramenta.
+ *     A senha digitada no ⚙ na PRIMEIRA conexão vira a senha desta planilha.
+ *     Esqueceu a senha? Rode a função "apagarSenha" aqui no editor e conecte de novo com uma nova.
  */
 
-const TOKEN = 'TROQUE-ESTA-SENHA';   // senha que a ferramenta envia em cada chamada
+const SENHA_FIXA = '';                // opcional: deixe vazio para usar a senha definida na 1ª conexão
 const SPREADSHEET_ID = '';            // deixe vazio se o script foi criado pela própria planilha
 const ABA = 'Propostas';
 const ABA_LOG = 'Historico';
@@ -52,7 +54,6 @@ function doPost(e) {
   let body;
   try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
   catch (err) { return saida_({ ok: false, error: 'JSON inválido' }); }
-  if (body.token !== TOKEN) return saida_({ ok: false, error: 'Senha (token) inválida' });
 
   const lock = LockService.getScriptLock();
   try {
@@ -61,6 +62,15 @@ function doPost(e) {
     return saida_({ ok: false, error: 'Planilha ocupada, tente de novo em instantes' });
   }
   try {
+    const props = PropertiesService.getScriptProperties();
+    let senha = SENHA_FIXA || props.getProperty('SENHA') || '';
+    const enviada = String(body.token || '');
+    if (!senha) {                                    // primeira conexão: registra a senha
+      if (enviada.length < 6) return saida_({ ok: false, error: 'Defina uma senha com pelo menos 6 caracteres' });
+      props.setProperty('SENHA', enviada);
+      senha = enviada;
+    }
+    if (enviada !== senha) return saida_({ ok: false, error: 'Senha inválida' });
     switch (body.action) {
       case 'ping':   return saida_({ ok: true, data: { planilha: planilha_().getName() } });
       case 'list':   return saida_({ ok: true, data: listar_() });
@@ -76,6 +86,12 @@ function doPost(e) {
 }
 
 /* ---------------- Configuração inicial ---------------- */
+
+/** Apaga a senha registrada. A próxima conexão pelo ⚙ define uma nova. */
+function apagarSenha() {
+  PropertiesService.getScriptProperties().deleteProperty('SENHA');
+  Logger.log('Senha apagada. Conecte pelo ⚙ da ferramenta com a nova senha.');
+}
 
 /** Execute uma vez pelo editor: cria as abas, cabeçalhos e formatos. */
 function setup() {

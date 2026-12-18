@@ -793,8 +793,8 @@ function openSettings(){
   openModal(`<div class="sheet-head"><h2>⚙ Conexão com a planilha</h2><button class="x" data-close aria-label="Fechar">×</button></div>
     <div class="sheet-body"><div class="grid">
       <div class="f full"><label>URL do Apps Script (termina em /exec)</label><input id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(c.url || CONFIG.API_URL || '')}"></div>
-      <div class="f full"><label>Senha de acesso (o TOKEN do Code.gs)</label><input id="cfgTok" type="password" value="${esc(c.token || '')}"></div>
-      <p class="f full dim" style="font-size:12.5px;margin:0">Fica salvo só neste aparelho. Deixe a URL em branco para usar o modo demonstração.</p>
+      <div class="f full"><label>Senha de acesso</label><input id="cfgTok" type="password" value="${esc(c.token || '')}"></div>
+      <p class="f full dim" style="font-size:12.5px;margin:0">Na primeira conexão, a senha digitada aqui vira a senha da planilha (mínimo 6 caracteres). Nos outros aparelhos, use a mesma. Fica salvo só neste aparelho; URL em branco = modo demonstração.</p>
     </div><div id="cfgMsg" class="cfg-msg"></div></div>
     <div class="sheet-foot"><div class="left"><button class="btn" id="cfgTest">Testar</button></div><button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="cfgSave">Salvar</button></div>`, { small:true });
   const msg = (t, ok) => { $('#cfgMsg').innerHTML = `<span style="color:${ok ? 'var(--ok)' : 'var(--bad)'};font-weight:650">${t}</span>`; };

@@ -22,7 +22,7 @@ Celular / computador  ──►  index.html (GitHub Pages)  ──►  Apps Scri
 1. No Google Drive: **Novo → Planilhas Google**. Dê o nome *Propostas Salvador Norte*.
 2. Na planilha: **Extensões → Apps Script**.
 3. Apague o que estiver no editor, cole todo o conteúdo de `Code.gs`.
-4. Na linha `const TOKEN = 'TROQUE-ESTA-SENHA';` troque por uma senha sua (ex.: `SalvadorNorte#2026`). Salve (ícone de disquete).
+4. Salve (ícone de disquete). Não precisa colocar senha no código: ela é definida na primeira conexão pelo ⚙ da ferramenta.
 5. No menu de funções (ao lado de "Executar"), escolha **setup** → **Executar**. Autorize com sua conta Google
    (se aparecer "app não verificado": *Avançado → Acessar projeto*). Isso cria as abas **Propostas** e **Historico**.
 6. **Implantar → Nova implantação** → engrenagem → **App da Web**:
@@ -46,7 +46,8 @@ Celular / computador  ──►  index.html (GitHub Pages)  ──►  Apps Scri
 ## 3. Conectar a ferramenta à planilha
 
 1. Abra o link → toque em **⚙** (canto superior direito).
-2. Cole a URL `/exec` e a senha → **Testar** → **Salvar**.
+2. Cole a URL `/exec`, crie uma senha (mín. 6 caracteres) → **Testar** → **Salvar**. Essa primeira senha fica registrada na planilha; nos outros aparelhos use a mesma.
+   Esqueceu? No Apps Script, rode a função `apagarSenha` e conecte de novo com uma senha nova.
 3. Faça isso uma vez em cada aparelho (fica salvo no navegador).
    Para não precisar colar a URL em cada aparelho, coloque-a em `CONFIG.API_URL` no topo do script do `index.html` — aí só a senha é pedida.
 
