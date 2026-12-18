@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Salvador Norte">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Propostas de Crédito · Região Salvador Norte</title>
 <meta name="claude:search" content="Quadro kanban de propostas de crédito empresarial, no estilo Trello, em vermelho e branco. Cada proposta é um card com tipo, valor, AG, PO e datas, arrastado entre colunas de status como Pipeline, Submetida, Aprovada e Formalizada. Um rodapé de indicadores compara o mês com o anterior, com metas gamificadas por tipo de crédito. Funciona no celular e no computador e usa uma planilha Google como banco de dados.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C8102E'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='26' fill='white' text-anchor='middle'%3ESN%3C/text%3E%3C/svg%3E">
@@ -215,6 +218,34 @@ table.mx{border-collapse:collapse;width:100%;min-width:860px;font-size:12px}
 .status-pill{display:inline-flex;align-items:center;font-size:12px;font-weight:750;padding:3px 10px;border-radius:999px;color:var(--c);background:var(--cbg);white-space:nowrap}
 .cfg-msg{margin-top:12px;font-size:13px}
 
+/* form simplificado */
+.f.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt.radio span{border-color:color-mix(in srgb,var(--oc) 35%,#fff)}
+.opt.radio input:checked+span{background:var(--oc);border-color:var(--oc);color:#fff}
+.opts.scroll-x{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.opts.scroll-x::-webkit-scrollbar{display:none}
+.opts.scroll-x .opt{flex-shrink:0}
+.opt span{padding:8px 12px}
+.lbl .cnt{font-style:normal;color:var(--ok);margin-left:4px}
+.lbl .mini-btn{margin-left:6px;padding:0 6px}
+.f.bad input,.f.bad .opts{outline:2px solid var(--bad);outline-offset:2px;border-radius:10px}
+.f.bad label,.f.bad .lbl{color:var(--bad)}
+details.more{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+details.more summary{cursor:pointer;font-weight:750;font-size:13px;color:var(--ink-2);list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"▸ ";color:var(--red)}
+details.more[open] summary::before{content:"▾ "}
+details.more .grid{margin-top:10px}
+.mic-wrap{position:relative}
+.mic-wrap input,.mic-wrap textarea{padding-right:52px!important}
+.mic{position:absolute;right:6px;top:6px;width:40px;height:36px;border-radius:10px;border:1px solid var(--red-100);background:var(--red-50);font-size:18px;display:grid;place-items:center;padding:0}
+.mic-wrap.input .mic{top:50%;transform:translateY(-50%)}
+.mic.rec{background:var(--red);border-color:var(--red);animation:micPulse 1.1s infinite}
+@keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(200,16,46,.55)}70%{box-shadow:0 0 0 10px rgba(200,16,46,0)}100%{box-shadow:0 0 0 0 rgba(200,16,46,0)}}
+.install-btn{display:none;height:36px;border-radius:10px;border:0;background:#fff;color:var(--red);font-weight:800;padding:0 12px;white-space:nowrap}
+.install-btn.show{display:inline-flex;align-items:center;gap:6px}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.steps b{color:var(--red-dd)}
 .toast{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);background:#1D2129;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center;box-shadow:var(--shadow-lg)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.err{background:var(--bad)}
@@ -231,6 +262,8 @@ table.mx{border-collapse:collapse;width:100%;min-width:860px;font-size:12px}
 
 @media (max-width:900px){.kpi-sec{grid-column:span 12}}
 @media (max-width:640px){
+  .install-btn{padding:0 10px;font-size:13px}
+  #btnRefresh{display:none}
   .hdr{padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
   .brand h1{font-size:16px}
   .brand p{font-size:11.5px}
@@ -268,6 +301,7 @@ table.mx{border-collapse:collapse;width:100%;min-width:860px;font-size:12px}
     </div>
   </div>
   <div class="hdr-actions">
+    <button id="btnInstall" class="install-btn" title="Instalar o aplicativo no celular">📲 Instalar</button>
     <div id="sync" class="sync demo"><i></i><span>Carregando…</span></div>
     <button id="btnRefresh" class="icon-btn" title="Atualizar agora" aria-label="Atualizar">⟳</button>
     <button id="btnSettings" class="icon-btn" title="Conexão com a planilha" aria-label="Configurações">⚙</button>
@@ -684,25 +718,60 @@ function askReason(c, to){
   openModal(`<div class="sheet-head"><h2>Motivo · ${esc(to)}</h2><button class="x" data-close aria-label="Fechar">×</button></div>
     <div class="sheet-body">
       <p style="margin:0 0 12px;color:var(--ink-2)"><b>${esc(c.razao_social)}</b><br>${esc(c.tipo)} · ${fmtBRL(c.valor)} · AG ${esc(c.ag||'—')} · PO ${esc(c.po||'—')}</p>
-      <div class="f"><label>Motivo da ${to === 'Negada' ? 'negativa' : 'devolução'} <span class="req">*</span></label><textarea id="rsnTxt" placeholder="Descreva o motivo…">${esc(c.motivo)}</textarea></div>
+      <div class="f"><label>Motivo da ${to === 'Negada' ? 'negativa' : 'devolução'} <span class="dim">(opcional)</span></label>${micField('textarea', 'rsnTxt', 'motivo', c.motivo, 'Toque no 🎤 e fale o motivo…')}</div>
     </div>
     <div class="sheet-foot"><button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="rsnOk">Mover para ${esc(to)}</button></div>`,
-    { small:true, onClose(){ if(!done) renderBoard(); } });
-  const ta = $('#rsnTxt'); setTimeout(() => ta.focus(), 50);
+    { small:true, onClose(){ stopDictation(); if(!done) renderBoard(); } });
   $('#rsnOk').onclick = () => {
-    const t = ta.value.trim();
-    if(!t){ ta.focus(); toast('Informe o motivo', true); return; }
-    done = true; closeModal(); moveCard(c.id, to, t);
+    stopDictation();
+    done = true; const t = $('#rsnTxt').value.trim(); closeModal(); moveCard(c.id, to, t);
   };
 }
 
-function openCard(id){
+/* ---------- Ditado por voz ---------- */
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recBtn = null;
+function micField(kind, id, name, value, ph){
+  const field = kind === 'textarea'
+    ? `<textarea id="${id}" name="${name}" placeholder="${esc(ph)}">${esc(value)}</textarea>`
+    : `<input id="${id}" name="${name}" value="${esc(value)}" placeholder="${esc(ph)}" autocomplete="off">`;
+  return `<div class="mic-wrap ${kind}">${field}<button type="button" class="mic" data-mic="${id}" aria-label="Ditar por voz" title="Ditar por voz">🎤</button></div>`;
+}
+function stopDictation(){ try{ if(rec) rec.stop(); }catch(e){} }
+function startDictation(btn){
+  const field = document.getElementById(btn.dataset.mic); if(!field) return;
+  if(rec){ const same = recBtn === btn; stopDictation(); if(same) return; }
+  if(!SpeechRec){ field.focus(); toast('Use o 🎤 do teclado do celular para ditar'); return; }
+  const r = new SpeechRec(); rec = r; recBtn = btn;
+  r.lang = 'pt-BR'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  const base = field.value.trim() ? field.value.replace(/\s*$/, ' ') : '';
+  r.onresult = e => {
+    let t = ''; for(const res of e.results) t += res[0].transcript;
+    if(!base && t) t = t.charAt(0).toUpperCase() + t.slice(1);
+    field.value = base + t;
+  };
+  r.onerror = e => {
+    if(e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Permita o uso do microfone para ditar', true);
+    else if(e.error === 'no-speech') toast('Não ouvi nada. Toque no 🎤 e fale de novo.');
+    else if(e.error !== 'aborted') toast('Não consegui ouvir. Tente de novo ou use o 🎤 do teclado.', true);
+  };
+  r.onend = () => { btn.classList.remove('rec'); if(rec === r){ rec = null; recBtn = null; } };
+  try{ r.start(); btn.classList.add('rec'); toast('Pode falar…'); }
+  catch(e){ rec = null; toast('Use o 🎤 do teclado do celular para ditar'); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-mic]'); if(b){ e.preventDefault(); startDictation(b); } });
+
+function openCard(id, opts){
+  opts = opts || {};
   const isNew = !id;
-  const c = isNew ? normalize({ status:'Pipeline' }) : S.cards.find(x => x.id === id);
+  const c = isNew ? normalize({ status:'Pipeline', gerente: store.get('rsn_ger', '') }) : S.cards.find(x => x.id === id);
   if(!c) return;
   const gerentes = [...new Set(S.cards.map(x => x.gerente).filter(Boolean))].sort();
   const sc = STATUS_COLOR[c.status], ai = ageInfo(c, c.status);
   const dn = c.documentos.filter(x => DOCS.includes(x)).length;
+  const moreOpen = !isNew && (c.cnpj || c.plano_comercial || c.motivo);
+  const radios = (name, list, cur, colors) => list.map(v => `<label class="opt radio"><input type="radio" name="${name}" value="${esc(v)}" ${v === cur ? 'checked' : ''}><span style="--oc:${(colors && colors[v]) || 'var(--red)'}">${esc(v)}</span></label>`).join('');
+  const checks = (name, list, cur) => list.map(v => `<label class="opt"><input type="checkbox" name="${name}" value="${esc(v)}" ${cur.includes(v) ? 'checked' : ''}><span>${esc(v)}</span></label>`).join('');
   openModal(`
   <div class="sheet-head">
     <h2>${isNew ? 'Nova proposta' : esc(c.razao_social)}</h2>
@@ -711,44 +780,44 @@ function openCard(id){
   </div>
   <div class="sheet-body">
     ${isNew ? '' : `<div class="meta-row"><span class="age done">Inserido ${fmtDT(c.criado_em)}</span><span class="age done">Modificado ${fmtDT(c.atualizado_em)}</span><span class="age ${ai.cls}">${ai.txt} em ${esc(c.status)}</span></div>`}
-    <form id="cardForm" class="grid" autocomplete="off" onsubmit="return false">
-      <div class="sec-title">Empresa e operação</div>
-      <div class="f full"><label>Razão Social <span class="req">*</span></label><input name="razao_social" value="${esc(c.razao_social)}" placeholder="Nome da empresa"></div>
-      <div class="f"><label>CNPJ</label><input name="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" value="${esc(c.cnpj)}"></div>
-      <div class="f"><label>Valor <span class="req">*</span></label><div class="money"><span>R$</span><input name="valor" inputmode="decimal" placeholder="0,00" value="${c.valor ? numBR(c.valor) : ''}"></div></div>
-      <div class="f"><label>Tipo <span class="req">*</span></label><select name="tipo"><option value="">Selecione…</option>${TIPOS.map(t => `<option ${t === c.tipo ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
-      <div class="f"><label>Status</label><select name="status">${STATUSES.map(s => `<option ${s === c.status ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
-      <div class="f"><label>Número da AG</label><input name="ag" inputmode="numeric" value="${esc(c.ag)}"></div>
-      <div class="f"><label>Número da PO</label><input name="po" value="${esc(c.po)}"></div>
-      <div class="f full"><label>Gerente</label><input name="gerente" list="dlGer" value="${esc(c.gerente)}" placeholder="Nome do gerente"><datalist id="dlGer">${gerentes.map(g => `<option value="${esc(g)}">`).join('')}</datalist></div>
-      <div class="f full"><span class="lbl">Garantias</span><div class="opts">${GARANTIAS.map(g => `<label class="opt"><input type="checkbox" name="garantias" value="${esc(g)}" ${c.garantias.includes(g) ? 'checked' : ''}><span>${esc(g)}</span></label>`).join('')}</div></div>
-      <div class="sec-title">Documentos em pasta <em id="docCnt">${dn}/${DOCS.length}</em></div>
-      <div class="f full">
-        <div class="checks">${DOCS.map(d => `<label class="chk ${c.documentos.includes(d) ? 'on' : ''}"><input type="checkbox" name="documentos" value="${esc(d)}" ${c.documentos.includes(d) ? 'checked' : ''}>${esc(d)}</label>`).join('')}</div>
-        <button type="button" class="mini-btn" id="docAll" style="align-self:flex-start;margin-top:4px">Marcar / desmarcar todos</button>
+    <form id="cardForm" class="grid" autocomplete="off" onsubmit="return false" novalidate>
+      <div class="f full" data-req="razao_social"><label>Razão Social <span class="req">*</span></label>${micField('input', 'fRazao', 'razao_social', c.razao_social, 'Nome da empresa')}</div>
+      <div class="f" data-req="valor"><label>Valor <span class="req">*</span></label><div class="money"><span>R$</span><input name="valor" inputmode="decimal" placeholder="0,00" value="${c.valor ? numBR(c.valor) : ''}"></div></div>
+      <div class="f two">
+        <div class="f" data-req="ag"><label>Nº AG <span class="req">*</span></label><input name="ag" inputmode="numeric" pattern="[0-9]*" value="${esc(c.ag)}"></div>
+        <div class="f" data-req="po"><label>Nº PO <span class="req">*</span></label><input name="po" inputmode="numeric" value="${esc(c.po)}"></div>
       </div>
-      <div class="sec-title">Acompanhamento</div>
-      <div class="f full"><label>Plano Comercial</label><textarea name="plano_comercial" placeholder="Descreva o plano comercial…">${esc(c.plano_comercial)}</textarea></div>
-      <div class="f full" id="fMotivo"><label>Motivo de Devolução/Negativa <span class="req" id="motReq">*</span></label><textarea name="motivo" placeholder="Por que foi devolvida ou negada?">${esc(c.motivo)}</textarea></div>
-      ${isNew ? '' : `<div class="sec-title">Histórico de status</div><div class="f full"><ul class="timeline">${[...c.historico].reverse().map(h => `<li style="--c:${STATUS_COLOR[h.s] || '#999'}"><span class="dot"></span>${esc(h.s)}<time>${fmtDT(h.d)}</time></li>`).join('')}</ul></div>`}
+      <div class="f full" data-req="tipo"><span class="lbl">Tipo <span class="req">*</span></span><div class="opts">${radios('tipo', TIPOS, c.tipo, TIPO_COLOR)}</div></div>
+      <div class="f full"><span class="lbl">Status</span><div class="opts scroll-x">${radios('status', STATUSES, c.status, STATUS_COLOR)}</div></div>
+      <div class="f full"><span class="lbl">Garantias</span><div class="opts">${checks('garantias', GARANTIAS, c.garantias)}</div></div>
+      <div class="f full"><span class="lbl">Documentos em pasta <em class="cnt" id="docCnt">${dn}/${DOCS.length}</em> <button type="button" class="mini-btn" id="docAll">todos</button></span><div class="opts">${checks('documentos', DOCS, c.documentos)}</div></div>
+      <div class="f full"><label>Gerente</label>${micField('input', 'fGer', 'gerente', c.gerente, 'Nome do gerente')}<datalist id="dlGer">${gerentes.map(g => `<option value="${esc(g)}">`).join('')}</datalist></div>
+      <details class="more full" ${moreOpen ? 'open' : ''}>
+        <summary>Mais detalhes <span class="dim">· CNPJ, plano comercial, motivo</span></summary>
+        <div class="grid">
+          <div class="f full"><label>CNPJ</label><input name="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" value="${esc(c.cnpj)}"></div>
+          <div class="f full"><label>Plano Comercial</label>${micField('textarea', 'fPlano', 'plano_comercial', c.plano_comercial, 'Toque no 🎤 e fale o plano comercial…')}</div>
+          <div class="f full"><label>Motivo de Devolução/Negativa</label>${micField('textarea', 'fMotivo', 'motivo', c.motivo, 'Toque no 🎤 e fale o motivo…')}</div>
+        </div>
+      </details>
+      ${isNew ? '' : `<details class="more full"><summary>Histórico de status</summary><ul class="timeline" style="margin-top:8px">${[...c.historico].reverse().map(h => `<li style="--c:${STATUS_COLOR[h.s] || '#999'}"><span class="dot"></span>${esc(h.s)}<time>${fmtDT(h.d)}</time></li>`).join('')}</ul></details>`}
     </form>
   </div>
   <div class="sheet-foot">
     ${isNew ? '' : '<div class="left"><button class="btn btn-danger" id="btnDel">Excluir</button><button class="btn" id="btnCopy">⧉ Copiar</button></div>'}
-    <button class="btn" data-close>Cancelar</button>
-    <button class="btn btn-primary" id="btnSave">${isNew ? 'Criar proposta' : 'Salvar'}</button>
-  </div>`);
+    ${isNew ? '<button class="btn" id="btnSaveNew">Salvar e nova</button>' : '<button class="btn" data-close>Cancelar</button>'}
+    <button class="btn btn-primary" id="btnSave">${isNew ? 'Salvar' : 'Salvar'}</button>
+  </div>`, { onClose: stopDictation });
 
   const f = $('#cardForm');
-  const syncMotivo = () => { const need = NEEDS_REASON.includes(f.status.value); $('#fMotivo').classList.toggle('need', need); $('#motReq').classList.toggle('hidden', !need); };
-  const syncDocs = () => { let n = 0; f.querySelectorAll('input[name=documentos]').forEach(i => { i.closest('.chk').classList.toggle('on', i.checked); if(i.checked) n++; }); $('#docCnt').textContent = n + '/' + DOCS.length; };
-  syncMotivo();
-  f.status.addEventListener('change', syncMotivo);
+  f.querySelector('[name=gerente]').setAttribute('list', 'dlGer');
+  const syncDocs = () => { $('#docCnt').textContent = f.querySelectorAll('input[name=documentos]:checked').length + '/' + DOCS.length; };
   f.cnpj.addEventListener('input', () => { f.cnpj.value = maskCNPJ(f.cnpj.value); });
   f.valor.addEventListener('blur', () => { const v = parseBRL(f.valor.value); f.valor.value = v ? numBR(v) : ''; });
-  f.addEventListener('change', e => { if(e.target.name === 'documentos') syncDocs(); });
+  f.addEventListener('change', e => { if(e.target.name === 'documentos') syncDocs(); const w = e.target.closest('[data-req]'); if(w) w.classList.remove('bad'); });
+  f.addEventListener('input', e => { const w = e.target.closest('[data-req]'); if(w) w.classList.remove('bad'); });
   $('#docAll').onclick = () => { const all = [...f.querySelectorAll('input[name=documentos]')]; const on = !all.every(i => i.checked); all.forEach(i => i.checked = on); syncDocs(); };
-  if(isNew) setTimeout(() => f.razao_social.focus(), 60);
+  if(isNew && !matchMedia('(pointer:coarse)').matches) setTimeout(() => f.razao_social.focus(), 60);
   if(!isNew){
     $('#btnCopy').onclick = () => copyText(summary(c));
     let armed = false;
@@ -757,19 +826,27 @@ function openCard(id){
       closeModal(); removeCard(c.id);
     };
   }
-  $('#btnSave').onclick = () => {
+  const save = again => {
+    stopDictation();
     const fd = new FormData(f);
-    const razao = String(fd.get('razao_social') || '').trim(), tipo = fd.get('tipo'), valor = parseBRL(fd.get('valor')), status = fd.get('status'), motivo = String(fd.get('motivo') || '').trim();
-    if(!razao){ toast('Informe a Razão Social', true); f.razao_social.focus(); return; }
-    if(!valor){ toast('Informe o valor', true); f.valor.focus(); return; }
-    if(!tipo){ toast('Selecione o tipo', true); f.tipo.focus(); return; }
-    if(NEEDS_REASON.includes(status) && !motivo){ toast('Informe o motivo da ' + (status === 'Negada' ? 'negativa' : 'devolução'), true); f.motivo.focus(); return; }
-    const now = nowISO();
+    const val = k => String(fd.get(k) || '').trim();
+    const razao = val('razao_social'), tipo = val('tipo'), valor = parseBRL(fd.get('valor')), status = val('status') || 'Pipeline';
+    const ag = val('ag'), po = val('po');
+    const missing = [];
+    [['razao_social', razao, 'Razão Social'], ['valor', valor, 'Valor'], ['ag', ag, 'Nº AG'], ['po', po, 'Nº PO'], ['tipo', tipo, 'Tipo']].forEach(([k, v, label]) => {
+      const w = f.querySelector(`[data-req="${k}"]`); w.classList.toggle('bad', !v); if(!v) missing.push(label);
+    });
+    if(missing.length){
+      toast('Falta preencher: ' + missing.join(', '), true);
+      const first = f.querySelector('[data-req].bad'); if(first) first.scrollIntoView({ behavior:'smooth', block:'center' });
+      return;
+    }
+    const now = nowISO(), gerente = val('gerente');
+    if(gerente) store.set('rsn_ger', gerente);
     const u = Object.assign({}, c, {
-      razao_social: razao, cnpj: String(fd.get('cnpj') || '').trim(), valor, tipo,
-      ag: String(fd.get('ag') || '').trim(), po: String(fd.get('po') || '').trim(), gerente: String(fd.get('gerente') || '').trim(),
+      razao_social: razao, cnpj: val('cnpj'), valor, tipo, ag, po, gerente,
       garantias: fd.getAll('garantias'), documentos: fd.getAll('documentos'),
-      plano_comercial: String(fd.get('plano_comercial') || '').trim(), motivo
+      plano_comercial: val('plano_comercial'), motivo: val('motivo')
     });
     let change = null;
     if(isNew){
@@ -785,8 +862,11 @@ function openCard(id){
     closeModal();
     if(isNew && !isCur()) S.month = curMonth();
     persist(u, change);
-    toast(isNew ? 'Proposta criada' : 'Alterações salvas');
+    toast(isNew ? 'Proposta salva ✓' : 'Alterações salvas ✓');
+    if(again) setTimeout(() => openCard(null), 250);
   };
+  $('#btnSave').onclick = () => save(false);
+  const sn = $('#btnSaveNew'); if(sn) sn.onclick = () => save(true);
 }
 
 function openSettings(){
@@ -794,10 +874,15 @@ function openSettings(){
   openModal(`<div class="sheet-head"><h2>⚙ Conexão com a planilha</h2><button class="x" data-close aria-label="Fechar">×</button></div>
     <div class="sheet-body"><div class="grid">
       <div class="f full"><label>URL do Apps Script (termina em /exec)</label><input id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(c.url || CONFIG.API_URL || '')}"></div>
+      <div class="f full"><label>Recebeu um link de convite? Cole aqui</label><input id="cfgInv" placeholder="https://…#convite=…" autocomplete="off"></div>
       <div class="f full"><label>Senha de acesso</label><input id="cfgTok" type="password" value="${esc(c.token || '')}"></div>
       <p class="f full dim" style="font-size:12.5px;margin:0">Na primeira conexão, a senha digitada aqui vira a senha da planilha (mínimo 6 caracteres). Nos outros aparelhos, use a mesma. Fica salvo só neste aparelho; URL em branco = modo demonstração.</p>
     </div><div id="cfgMsg" class="cfg-msg"></div></div>
     <div class="sheet-foot"><div class="left"><button class="btn" id="cfgTest">Testar</button>${c.token ? '<button class="btn" id="cfgInvite" title="Copia um link que já entra com a senha">🔗 Link de convite</button>' : ''}</div><button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="cfgSave">Salvar</button></div>`, { small:true });
+  $('#cfgInv').addEventListener('input', e => {
+    const m = String(e.target.value).match(/#convite=([^\s&]+)/);
+    if(m){ try{ $('#cfgTok').value = decodeURIComponent(m[1]); }catch(_){ $('#cfgTok').value = m[1]; } e.target.value = '✓ senha preenchida pelo convite'; }
+  });
   const msg = (t, ok) => { $('#cfgMsg').innerHTML = `<span style="color:${ok ? 'var(--ok)' : 'var(--bad)'};font-weight:650">${t}</span>`; };
   $('#cfgTest').onclick = async () => {
     const url = $('#cfgUrl').value.trim(); if(!url){ msg('Informe a URL.', false); return; }
@@ -922,6 +1007,35 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && !is
 let lastCur = curMonth();
 setInterval(() => { const c = curMonth(); if(c !== lastCur){ if(S.month === lastCur) S.month = c; lastCur = c; render(); } }, 60000);
 
+/* ================= APP INSTALÁVEL (PWA) ================= */
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const inApp = /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(navigator.userAgent);
+let installEvt = null;
+if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; refreshInstall(); });
+addEventListener('appinstalled', () => { installEvt = null; refreshInstall(); toast('App instalado ✓ Abra pelo ícone na tela inicial'); });
+function refreshInstall(){
+  const show = !isStandalone() && (installEvt || isIOS || inApp || matchMedia('(pointer:coarse)').matches);
+  $('#btnInstall').classList.toggle('show', !!show);
+}
+function openInstall(){
+  if(installEvt){ installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; refreshInstall(); }); return; }
+  const link = location.origin + location.pathname;
+  const steps = inApp
+    ? `<li>Este link abriu dentro do WhatsApp. Toque em <b>⋮</b> ou <b>⋯</b> no canto da tela e escolha <b>Abrir no navegador</b> (Chrome ou Safari).</li><li>No navegador, toque em <b>📲 Instalar</b> de novo.</li>`
+    : isIOS
+    ? `<li>Abra este link no <b>Safari</b>.</li><li>Toque no botão <b>Compartilhar</b> (quadrado com seta ⬆️) na barra de baixo.</li><li>Role e toque em <b>Adicionar à Tela de Início</b> → <b>Adicionar</b>.</li><li>Abra o app pelo ícone <b>Salvador Norte</b>. Na primeira vez, cole o link de convite em ⚙.</li>`
+    : `<li>Abra este link no <b>Chrome</b>.</li><li>Toque em <b>⋮</b> (canto superior direito) → <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Abra o app pelo ícone <b>Salvador Norte</b>.</li>`;
+  openModal(`<div class="sheet-head"><h2>📲 Instalar no celular</h2><button class="x" data-close aria-label="Fechar">×</button></div>
+    <div class="sheet-body"><ol class="steps">${steps}</ol>
+    <p class="dim" style="font-size:12.5px;margin:14px 0 0">O app abre direto da tela inicial, em tela cheia, e continua acessível pelo link: ${esc(link)}</p></div>
+    <div class="sheet-foot"><button class="btn" id="instCopy">⧉ Copiar link</button><button class="btn btn-primary" data-close>Entendi</button></div>`, { small:true });
+  $('#instCopy').onclick = () => copyText(link);
+}
+$('#btnInstall').onclick = openInstall;
+refreshInstall();
+
 // Link de convite: #convite=SENHA → guarda a senha neste aparelho e limpa o endereço
 (function(){
   const m = location.hash.match(/^#convite=(.+)$/);
@@ -936,7 +1050,7 @@ if(!isDemo() && !cfg().token){
   setSync('err','Defina a senha');
   openSettings();
   const m = document.getElementById('cfgMsg');
-  if(m) m.innerHTML = '<span style="color:var(--ink-2)">Primeiro acesso neste aparelho: digite a senha da equipe. Se for o primeiro acesso de todos, a senha que você criar aqui (mín. 6 caracteres) passa a valer para a planilha.</span>';
+  if(m) m.innerHTML = '<span style="color:var(--ink-2)">Primeiro acesso neste aparelho: cole o link de convite que você recebeu no WhatsApp (ou digite a senha da equipe) e toque em Salvar.</span>';
 } else load();
 })();
 </script>

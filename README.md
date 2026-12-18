@@ -51,6 +51,12 @@ Celular / computador  ──►  index.html (GitHub Pages)  ──►  Apps Scri
 3. Faça isso uma vez em cada aparelho (fica salvo no navegador).
    Para não precisar colar a URL em cada aparelho, coloque-a em `CONFIG.API_URL` no topo do script do `index.html` — aí só a senha é pedida.
 
+**App no celular:** quem abre o link vê o botão **📲 Instalar**. No Android (Chrome) instala com um toque; no iPhone (Safari) o botão mostra o passo a passo de "Adicionar à Tela de Início". No iPhone, o app instalado pede o link de convite uma vez (⚙ → campo "Recebeu um link de convite? Cole aqui").
+
+**Ditado por voz:** os campos Razão Social, Gerente, Plano Comercial e Motivo têm o botão 🎤: toque, fale e o texto aparece. Se o celular não permitir, use o 🎤 do próprio teclado.
+
+**Cadastro:** obrigatórios só Razão Social, Valor, Tipo, Nº AG e Nº PO. Tipo, status, garantias e documentos são etiquetas de um toque; CNPJ, plano comercial e motivo ficam em "Mais detalhes". O botão **Salvar e nova** agiliza quando há várias propostas, e o último gerente usado já vem preenchido.
+
 **Link de convite:** depois de conectado, toque em ⚙ → **🔗 Link de convite**. O link copiado já leva a senha: quem abrir entra direto, e a senha some do endereço. Envie só no privado.
 
 **No celular:** abra o link e use *Adicionar à tela inicial* — vira um ícone como um app.
