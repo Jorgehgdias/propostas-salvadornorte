@@ -12,7 +12,7 @@
  */
 
 const SENHA_FIXA = '';                // opcional: deixe vazio para usar a senha definida na 1ª conexão
-const SPREADSHEET_ID = '';            // deixe vazio se o script foi criado pela própria planilha
+const SPREADSHEET_ID = '';            // ID da planilha (trecho da URL entre /d/ e /edit). Recomendado preencher.
 const ABA = 'Propostas';
 const ABA_LOG = 'Historico';
 

@@ -429,7 +429,8 @@ async function load(silent){
     setSync(isDemo() ? 'demo' : 'ok');
   }catch(e){
     setSync('err');
-    if(!silent) toast('Erro ao carregar: ' + e.message, true);
+    if(/senha/i.test(e.message)){ if(!$('#modal').classList.contains('show')){ toast(e.message, true); openSettings(); } }
+    else if(!silent) toast('Erro ao carregar: ' + e.message, true);
   }finally{ S.loading = false; }
 }
 
@@ -909,7 +910,12 @@ let lastCur = curMonth();
 setInterval(() => { const c = curMonth(); if(c !== lastCur){ if(S.month === lastCur) S.month = c; lastCur = c; render(); } }, 60000);
 
 render();
-load();
+if(!isDemo() && !cfg().token){
+  setSync('err','Defina a senha');
+  openSettings();
+  const m = document.getElementById('cfgMsg');
+  if(m) m.innerHTML = '<span style="color:var(--ink-2)">Primeiro acesso neste aparelho: digite a senha da equipe. Se for o primeiro acesso de todos, a senha que você criar aqui (mín. 6 caracteres) passa a valer para a planilha.</span>';
+} else load();
 })();
 </script>
 </body>
