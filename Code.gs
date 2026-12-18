@@ -65,7 +65,8 @@ function doPost(e) {
     const props = PropertiesService.getScriptProperties();
     let senha = SENHA_FIXA || props.getProperty('SENHA') || '';
     const enviada = String(body.token || '');
-    if (!senha) {                                    // primeira conexão: registra a senha
+    if (!senha) {                                    // primeira conexão: registra a senha (só pelo Testar/Salvar do ⚙)
+      if (body.action !== 'ping') return saida_({ ok: false, error: 'Nenhuma senha definida ainda. Abra o ⚙ e crie a senha.' });
       if (enviada.length < 6) return saida_({ ok: false, error: 'Defina uma senha com pelo menos 6 caracteres' });
       props.setProperty('SENHA', enviada);
       senha = enviada;

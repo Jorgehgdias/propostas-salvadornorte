@@ -811,9 +811,16 @@ function openSettings(){
     copyText(location.origin + location.pathname + '#convite=' + encodeURIComponent(tok));
     msg('Link de convite copiado. Envie só no privado: quem tiver o link entra na ferramenta.', true);
   };
-  $('#cfgSave').onclick = () => {
-    store.set('rsn_cfg', { url: $('#cfgUrl').value.trim(), token: $('#cfgTok').value });
+  $('#cfgSave').onclick = async () => {
+    const url = $('#cfgUrl').value.trim(), tok = $('#cfgTok').value;
+    if(url){
+      msg('Conectando…', true);
+      try{ await call(url, tok, 'ping'); }
+      catch(e){ msg('✗ ' + esc(e.message), false); return; }
+    }
+    store.set('rsn_cfg', { url, token: tok });
     closeModal(); S.cards = []; render(); load();
+    toast('Conectado ✓');
   };
 }
 
