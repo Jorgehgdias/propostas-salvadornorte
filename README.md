@@ -57,7 +57,7 @@ Celular / computador  ──►  index.html (GitHub Pages)  ──►  Apps Scri
 
 **Cadastro:** obrigatórios só Razão Social, Valor, Tipo, Nº AG e Nº PO. Tipo, status, garantias e documentos são etiquetas de um toque; CNPJ, plano comercial e motivo ficam em "Mais detalhes". O botão **Salvar e nova** agiliza quando há várias propostas, e o último gerente usado já vem preenchido.
 
-**Link de convite:** depois de conectado, toque em ⚙ → **🔗 Link de convite**. O link copiado já leva a senha: quem abrir entra direto, e a senha some do endereço. Envie só no privado.
+**Link de acesso:** toque em ⚙ → **🔗 Link de acesso** (ou 📲 Instalar → Copiar link de acesso). Quem abre esse link entra direto, sem senha, e o app instalado a partir dele também. Envie só no privado.
 
 **No celular:** abra o link e use *Adicionar à tela inicial* — vira um ícone como um app.
 

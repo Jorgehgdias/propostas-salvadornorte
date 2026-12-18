@@ -1,5 +1,5 @@
 /* Service worker: permite instalar o app e abrir mais rápido. Os dados sempre vêm da planilha. */
-const CACHE = 'rsn-v2';
+const CACHE = 'rsn-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png',
   'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js'];
 

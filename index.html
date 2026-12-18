@@ -878,7 +878,7 @@ function openSettings(){
       <div class="f full"><label>Senha de acesso</label><input id="cfgTok" type="password" value="${esc(c.token || '')}"></div>
       <p class="f full dim" style="font-size:12.5px;margin:0">Na primeira conexão, a senha digitada aqui vira a senha da planilha (mínimo 6 caracteres). Nos outros aparelhos, use a mesma. Fica salvo só neste aparelho; URL em branco = modo demonstração.</p>
     </div><div id="cfgMsg" class="cfg-msg"></div></div>
-    <div class="sheet-foot"><div class="left"><button class="btn" id="cfgTest">Testar</button>${c.token ? '<button class="btn" id="cfgInvite" title="Copia um link que já entra com a senha">🔗 Link de convite</button>' : ''}</div><button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="cfgSave">Salvar</button></div>`, { small:true });
+    <div class="sheet-foot"><div class="left"><button class="btn" id="cfgTest">Testar</button>${c.token ? '<button class="btn" id="cfgInvite" title="Copia um link que já entra com a senha">🔗 Link de acesso</button>' : ''}</div><button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="cfgSave">Salvar</button></div>`, { small:true });
   $('#cfgInv').addEventListener('input', e => {
     const m = String(e.target.value).match(/#convite=([^\s&]+)/);
     if(m){ try{ $('#cfgTok').value = decodeURIComponent(m[1]); }catch(_){ $('#cfgTok').value = m[1]; } e.target.value = '✓ senha preenchida pelo convite'; }
@@ -894,7 +894,7 @@ function openSettings(){
   if(inv) inv.onclick = () => {
     const tok = $('#cfgTok').value || c.token;
     copyText(location.origin + location.pathname + '#convite=' + encodeURIComponent(tok));
-    msg('Link de convite copiado. Envie só no privado: quem tiver o link entra na ferramenta.', true);
+    msg('Link de acesso copiado. Envie só no privado: quem tiver o link entra direto, sem senha.', true);
   };
   $('#cfgSave').onclick = async () => {
     const url = $('#cfgUrl').value.trim(), tok = $('#cfgTok').value;
@@ -1019,18 +1019,19 @@ function refreshInstall(){
   const show = !isStandalone() && (installEvt || isIOS || inApp || matchMedia('(pointer:coarse)').matches);
   $('#btnInstall').classList.toggle('show', !!show);
 }
+function shareLink(){ const t = cfg().token; return location.origin + location.pathname + (t ? '#convite=' + encodeURIComponent(t) : ''); }
 function openInstall(){
   if(installEvt){ installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; refreshInstall(); }); return; }
-  const link = location.origin + location.pathname;
+  const link = shareLink();
   const steps = inApp
     ? `<li>Este link abriu dentro do WhatsApp. Toque em <b>⋮</b> ou <b>⋯</b> no canto da tela e escolha <b>Abrir no navegador</b> (Chrome ou Safari).</li><li>No navegador, toque em <b>📲 Instalar</b> de novo.</li>`
     : isIOS
-    ? `<li>Abra este link no <b>Safari</b>.</li><li>Toque no botão <b>Compartilhar</b> (quadrado com seta ⬆️) na barra de baixo.</li><li>Role e toque em <b>Adicionar à Tela de Início</b> → <b>Adicionar</b>.</li><li>Abra o app pelo ícone <b>Salvador Norte</b>. Na primeira vez, cole o link de convite em ⚙.</li>`
+    ? `<li>Abra este link no <b>Safari</b>.</li><li>Toque no botão <b>Compartilhar</b> (quadrado com seta ⬆️) na barra de baixo.</li><li>Role e toque em <b>Adicionar à Tela de Início</b> → <b>Adicionar</b>.</li><li>Pronto: abra pelo ícone <b>Salvador Norte</b>.</li>`
     : `<li>Abra este link no <b>Chrome</b>.</li><li>Toque em <b>⋮</b> (canto superior direito) → <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Abra o app pelo ícone <b>Salvador Norte</b>.</li>`;
   openModal(`<div class="sheet-head"><h2>📲 Instalar no celular</h2><button class="x" data-close aria-label="Fechar">×</button></div>
     <div class="sheet-body"><ol class="steps">${steps}</ol>
-    <p class="dim" style="font-size:12.5px;margin:14px 0 0">O app abre direto da tela inicial, em tela cheia, e continua acessível pelo link: ${esc(link)}</p></div>
-    <div class="sheet-foot"><button class="btn" id="instCopy">⧉ Copiar link</button><button class="btn btn-primary" data-close>Entendi</button></div>`, { small:true });
+    <p class="dim" style="font-size:12.5px;margin:14px 0 0">O app abre direto da tela inicial, já com o acesso liberado. Para chamar alguém da equipe, use <b>Copiar link de acesso</b> e envie no WhatsApp.</p></div>
+    <div class="sheet-foot"><button class="btn" id="instCopy">🔗 Copiar link de acesso</button><button class="btn btn-primary" data-close>Entendi</button></div>`, { small:true });
   $('#instCopy').onclick = () => copyText(link);
 }
 $('#btnInstall').onclick = openInstall;
@@ -1041,8 +1042,7 @@ refreshInstall();
   const m = location.hash.match(/^#convite=(.+)$/);
   if(!m) return;
   let tok = ''; try{ tok = decodeURIComponent(m[1]); }catch(e){}
-  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){ location.hash = ''; }
-  if(tok){ const c = cfg(); c.token = tok; store.set('rsn_cfg', c); setTimeout(() => toast('Acesso liberado neste aparelho ✓'), 400); }
+  if(tok){ const c = cfg(); c.token = tok; store.set('rsn_cfg', c); if(!sessionStorage.getItem('rsn_ok')){ try{ sessionStorage.setItem('rsn_ok','1'); }catch(e){} setTimeout(() => toast('Acesso liberado ✓'), 400); } }
 })();
 
 render();
@@ -1050,7 +1050,7 @@ if(!isDemo() && !cfg().token){
   setSync('err','Defina a senha');
   openSettings();
   const m = document.getElementById('cfgMsg');
-  if(m) m.innerHTML = '<span style="color:var(--ink-2)">Primeiro acesso neste aparelho: cole o link de convite que você recebeu no WhatsApp (ou digite a senha da equipe) e toque em Salvar.</span>';
+  if(m) m.innerHTML = '<span style="color:var(--ink-2)">Para entrar, abra o <b>link de acesso</b> que você recebeu no WhatsApp. Se ele não abriu sozinho, cole o link no campo acima e toque em Salvar.</span>';
 } else load();
 })();
 </script>
