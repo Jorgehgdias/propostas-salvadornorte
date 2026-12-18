@@ -797,13 +797,19 @@ function openSettings(){
       <div class="f full"><label>Senha de acesso</label><input id="cfgTok" type="password" value="${esc(c.token || '')}"></div>
       <p class="f full dim" style="font-size:12.5px;margin:0">Na primeira conexão, a senha digitada aqui vira a senha da planilha (mínimo 6 caracteres). Nos outros aparelhos, use a mesma. Fica salvo só neste aparelho; URL em branco = modo demonstração.</p>
     </div><div id="cfgMsg" class="cfg-msg"></div></div>
-    <div class="sheet-foot"><div class="left"><button class="btn" id="cfgTest">Testar</button></div><button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="cfgSave">Salvar</button></div>`, { small:true });
+    <div class="sheet-foot"><div class="left"><button class="btn" id="cfgTest">Testar</button>${c.token ? '<button class="btn" id="cfgInvite" title="Copia um link que já entra com a senha">🔗 Link de convite</button>' : ''}</div><button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="cfgSave">Salvar</button></div>`, { small:true });
   const msg = (t, ok) => { $('#cfgMsg').innerHTML = `<span style="color:${ok ? 'var(--ok)' : 'var(--bad)'};font-weight:650">${t}</span>`; };
   $('#cfgTest').onclick = async () => {
     const url = $('#cfgUrl').value.trim(); if(!url){ msg('Informe a URL.', false); return; }
     msg('Testando…', true);
     try{ const d = await call(url, $('#cfgTok').value, 'ping'); msg('✓ Conectado à planilha "' + esc(d && d.planilha || '') + '"', true); }
     catch(e){ msg('✗ ' + esc(e.message), false); }
+  };
+  const inv = $('#cfgInvite');
+  if(inv) inv.onclick = () => {
+    const tok = $('#cfgTok').value || c.token;
+    copyText(location.origin + location.pathname + '#convite=' + encodeURIComponent(tok));
+    msg('Link de convite copiado. Envie só no privado: quem tiver o link entra na ferramenta.', true);
   };
   $('#cfgSave').onclick = () => {
     store.set('rsn_cfg', { url: $('#cfgUrl').value.trim(), token: $('#cfgTok').value });
@@ -908,6 +914,15 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && !is
 // virada de mês com a página aberta
 let lastCur = curMonth();
 setInterval(() => { const c = curMonth(); if(c !== lastCur){ if(S.month === lastCur) S.month = c; lastCur = c; render(); } }, 60000);
+
+// Link de convite: #convite=SENHA → guarda a senha neste aparelho e limpa o endereço
+(function(){
+  const m = location.hash.match(/^#convite=(.+)$/);
+  if(!m) return;
+  let tok = ''; try{ tok = decodeURIComponent(m[1]); }catch(e){}
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){ location.hash = ''; }
+  if(tok){ const c = cfg(); c.token = tok; store.set('rsn_cfg', c); setTimeout(() => toast('Acesso liberado neste aparelho ✓'), 400); }
+})();
 
 render();
 if(!isDemo() && !cfg().token){

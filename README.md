@@ -51,6 +51,8 @@ Celular / computador  ──►  index.html (GitHub Pages)  ──►  Apps Scri
 3. Faça isso uma vez em cada aparelho (fica salvo no navegador).
    Para não precisar colar a URL em cada aparelho, coloque-a em `CONFIG.API_URL` no topo do script do `index.html` — aí só a senha é pedida.
 
+**Link de convite:** depois de conectado, toque em ⚙ → **🔗 Link de convite**. O link copiado já leva a senha: quem abrir entra direto, e a senha some do endereço. Envie só no privado.
+
 **No celular:** abra o link e use *Adicionar à tela inicial* — vira um ícone como um app.
 
 ---
